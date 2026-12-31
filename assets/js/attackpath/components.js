@@ -1,3 +1,4 @@
+import { dateFormat } from "../theme/times";
 import Alpine from "alpinejs";
 import CTFd from "@ctfdio/ctfd-js";
 import { animated, motion, store } from "./options";
@@ -59,7 +60,7 @@ Alpine.data("Waiting", () => ({
 
   async init() {
     const start = Number(window.init.start) * 1000;
-    this.when = new Intl.DateTimeFormat(document.documentElement.lang || undefined, {
+    this.when = dateFormat(document.documentElement.lang, {
       dateStyle: "full",
       timeStyle: "short",
     }).format(start);

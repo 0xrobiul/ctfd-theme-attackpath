@@ -1,7 +1,8 @@
 {% extends "base.html" %}
 
-{# CTFd reports "not started" as a 403. Give players a waiting page instead. #}
-{% set waiting = Configs.start and (error | e) == _("%(ctf_name)s has not started yet", ctf_name=Configs.ctf_name) %}
+{# CTFd reports "not started" as a 403. Give players a waiting page instead.
+   striptags also decodes entities, so apostrophes in names and translations match. #}
+{% set waiting = Configs.start and (error | e | striptags) == (_("%(ctf_name)s has not started yet", ctf_name=Configs.ctf_name) | striptags) %}
 
 {% block main_class %}{{ "waiting-page" if waiting else "error-page" }}{% endblock %}
 

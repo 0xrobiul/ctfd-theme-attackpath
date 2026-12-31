@@ -4,7 +4,7 @@
 {% set accent = opt("accent", "red") | string %}
 <!DOCTYPE html>
 <html
-  lang="{{ get_locale() }}"
+  lang="{{ get_locale() | string | replace("_", "-") }}"
   data-mode-default="{{ opt('color_mode', 'dark') }}"
   data-mode-toggle="{{ opt('color_mode_toggle', 'on') }}"
   data-motion="{{ opt('motion', 'full') }}"

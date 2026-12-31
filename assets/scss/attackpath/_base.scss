@@ -95,7 +95,14 @@ pre, .challenge-desc pre {
   .btn:hover:not(:disabled) { background-position: 0 0; background-size: 100% 100%; }
   [data-bs-theme] a.btn:hover { color: var(--bs-btn-hover-color); }
 }
-.btn.active { background-size: 0 100%; }
+// Pressed and selected buttons are red with white text, so the hover fill must go
+.btn.active, .btn.show, .btn.active:hover:not(:disabled), .btn.show:hover:not(:disabled), .btn:active:not(:disabled) {
+  background-size: 0 100%;
+}
+.btn:active:not(:disabled) { transition: none; }
+[data-bs-theme] a.btn:active { color: var(--bs-btn-active-color); }
+// Plugins hard-code white labels inside buttons, which vanish on a light or hovered one
+.btn > [style*="color"] { color: inherit !important; }
 
 // Forms
 .form-control, .form-select {
