@@ -1,0 +1,66 @@
+{% from "macros/theme.html" import opt, letters %}
+{% set image = opt("hero_image") %}
+{% set timed = opt("countdown", "on") == "on" and (Configs.start or Configs.end) %}
+{% set tagline = opt("hero_tagline") or Configs.ctf_description %}
+{% set longest = Configs.ctf_name.split() | map("length") | max | default(8, true) %}
+
+<section class="hero {{ 'hero-split' if image }}" data-network>
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <h1 aria-label="{{ Configs.ctf_name }}" style="--chars: {{ [longest, 5] | max }}">{{ letters(Configs.ctf_name) }}</h1>
+      <div>
+        {% if tagline %}<p class="hero-tagline enter enter-late">{{ tagline }}</p>{% endif %}
+        <div class="hero-actions enter enter-later">
+          {% if authed() %}
+            <a class="btn btn-primary btn-lg" href="{{ url_for('challenges.listing') }}">{% trans %}Challenges{% endtrans %}</a>
+          {% else %}
+            {% if registration_visible() %}
+              <a class="btn btn-primary btn-lg" href="{{ url_for('auth.register') }}">{% trans %}Register{% endtrans %}</a>
+            {% endif %}
+            <a class="btn btn-outline-secondary btn-lg" href="{{ url_for('auth.login') }}">{% trans %}Login{% endtrans %}</a>
+          {% endif %}
+          {% if Configs.account_visibility != 'admins' and Configs.score_visibility != 'admins' %}
+            <a class="btn btn-outline-secondary btn-lg" href="{{ url_for('scoreboard.listing') }}">{% trans %}Scoreboard{% endtrans %}</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% if image %}
+      <div class="hero-image unveil"><img class="unveil unveil-late" src="{{ image }}" alt=""></div>
+    {% endif %}
+  </div>
+</section>
+
+{% if timed %}
+  <section class="hero-clock"><div class="container">{% include "components/countdown.html" %}</div></section>
+{% endif %}
+
+{% set words = opt("ticker_text").split(",") | map("trim") | select | list %}
+{% if words %}
+  <div class="ticker-band" aria-hidden="true">
+    {# Two identical halves, each at least a screen wide, make the loop seamless #}
+    <div class="ticker">
+      {% for half in range(2) %}
+        <div>{% for i in range([1, (24 / (words | length)) | round(0, "ceil") | int] | max) %}{% for word in words %}<span>{{ word }}</span>{% endfor %}{% endfor %}</div>
+      {% endfor %}
+    </div>
+  </div>
+{% endif %}
+
+{% if opt("landing_leaders", "on") == "on" and Configs.score_visibility != "admins" and Configs.account_visibility != "admins" %}
+  <section class="container section" x-data="Leaders" x-show="rows.length" x-cloak>
+    <div class="section-head">
+      <h2>{% trans %}Scoreboard{% endtrans %}</h2>
+      <a href="{{ url_for('scoreboard.listing') }}">{% trans %}View all{% endtrans %}</a>
+    </div>
+    <ol class="leader-rows">
+      <template x-for="row in rows" :key="row.account_id">
+        <li>
+          <span class="leader-place" x-text="row.pos"></span>
+          <a :href="row.account_url" x-text="row.name"></a>
+          <span class="leader-score" x-text="row.score"></span>
+        </li>
+      </template>
+    </ol>
+  </section>
+{% endif %}

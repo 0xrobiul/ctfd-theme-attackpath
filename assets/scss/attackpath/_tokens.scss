@@ -1,0 +1,57 @@
+:root {
+  --fill: #d0121f;
+  --fill-strong: color-mix(in srgb, var(--fill) 78%, #000);
+  --out: cubic-bezier(0.16, 1, 0.3, 1);
+  --in-out: cubic-bezier(0.76, 0, 0.24, 1);
+  --nav: 4rem;
+}
+
+[data-bs-theme="dark"] {
+  color-scheme: dark;
+  --ground: #0b0909;
+  --raised: #181414;
+  --ink: #f8f5f5;
+  --ink-soft: #c6bdbd;
+  --ink-mute: #9d9292;
+  --rule: #302828;
+  --rule-strong: #7a6c6c;
+  --ok: #8fc7a0;
+  --accent: #ff5f5f;
+  --accent-mix: color-mix(in oklab, var(--fill) 50%, #fff);
+}
+
+[data-bs-theme="light"] {
+  color-scheme: light;
+  --ground: #fff;
+  --raised: #f5f2f2;
+  --ink: #0b0909;
+  --ink-soft: #4a4040;
+  --ink-mute: #6e6262;
+  --rule: #e0d8d8;
+  --rule-strong: #8d7f7f;
+  --ok: #2f7d4a;
+  --accent: #b80f1b;
+  --accent-mix: color-mix(in srgb, var(--fill) 88%, #000);
+}
+
+// Hand the tokens to Bootstrap so its components, and any plugin built on
+// them, follow the palette without extra rules.
+[data-bs-theme="dark"],
+[data-bs-theme="light"] {
+  --bs-body-bg: var(--ground);
+  --bs-body-color: var(--ink);
+  --bs-emphasis-color: var(--ink);
+  --bs-secondary-color: var(--ink-mute);
+  --bs-secondary-bg: var(--raised);
+  --bs-tertiary-bg: var(--raised);
+  --bs-border-color: var(--rule);
+  --bs-border-color-translucent: var(--rule);
+  --bs-heading-color: inherit;
+  --bs-link-color: var(--accent);
+  --bs-link-hover-color: var(--ink);
+  --bs-code-color: var(--ink);
+  --bs-primary: var(--fill);
+}
+[data-bs-theme] a {
+  color: var(--accent);
+}

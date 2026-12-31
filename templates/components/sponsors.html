@@ -1,0 +1,17 @@
+{% from "macros/theme.html" import opt %}
+{% set lines = opt("sponsors").splitlines() | map("trim") | select | list %}
+{% if lines %}
+  <section class="container section" data-reveal="line">
+    <div class="section-head"><h2>{% trans %}Sponsors{% endtrans %}</h2></div>
+    <ul class="sponsors">
+      {% for line in lines %}
+        {% set part = line.split("|") | map("trim") | list %}
+        <li>
+          {% if part[2] %}<a href="{{ part[2] }}" target="_blank" rel="noopener">{% endif %}
+          {% if part[1] %}<img src="{{ part[1] }}" alt="{{ part[0] }}" loading="lazy">{% else %}<span>{{ part[0] }}</span>{% endif %}
+          {% if part[2] %}</a>{% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+{% endif %}

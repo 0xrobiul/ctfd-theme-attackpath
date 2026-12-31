@@ -1,0 +1,16 @@
+{% if Configs.start or Configs.end %}
+  <div class="countdown" x-data="Countdown" x-show="phase" x-cloak>
+    <p class="countdown-label">
+      <span x-show="phase == 'before'">{% trans %}Starts in{% endtrans %}</span>
+      <span x-show="phase == 'running'">{% trans %}Ends in{% endtrans %}</span>
+      <span x-show="phase == 'ended'">{% trans %}This CTF has ended{% endtrans %}</span>
+    </p>
+    <div class="countdown-parts" x-show="phase != 'ended'" role="timer">
+      <template x-for="part in parts" :key="part.unit">
+        <span class="countdown-part">
+          <template x-for="v in [part.value]" :key="v"><b x-text="v"></b></template><small x-text="part.unit"></small>
+        </span>
+      </template>
+    </div>
+  </div>
+{% endif %}

@@ -1,0 +1,102 @@
+{% import "macros/assets.html" as assets %}
+{% from "macros/theme.html" import opt %}
+{% set fills = {"red": "#d0121f", "orange": "#c2410c", "green": "#15803d", "teal": "#0f766e", "blue": "#1d4ed8", "violet": "#6d28d9", "pink": "#be185d", "ctfd": "var(--theme-color, #d0121f)", "custom": opt("accent_custom", "#d0121f")} %}
+{% set accent = opt("accent", "red") | string %}
+<!DOCTYPE html>
+<html
+  lang="{{ get_locale() }}"
+  data-mode-default="{{ opt('color_mode', 'dark') }}"
+  data-mode-toggle="{{ opt('color_mode_toggle', 'on') }}"
+  data-motion="{{ opt('motion', 'full') }}"
+  {% if accent != "red" %}style="--fill: {{ fills.get(accent, '#d0121f') }}; --accent: var(--accent-mix)"{% endif %}
+>
+<head>
+  <title>{{ title or Configs.ctf_name }}</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="shortcut icon" href="{{ Configs.ctf_small_icon }}" type="image/x-icon">
+
+  {{ meta | safe }}
+
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="{{ url_for('views.themes_beta', theme=get_ctf_theme(), path='webfonts/archivo-latin-wdth-normal.woff2') }}">
+
+  {% block stylesheets %}
+    {{ assets.css("assets/scss/main.scss") }}
+  {% endblock %}
+
+  {{ Plugins.styles }}
+
+  {{ assets.js("assets/js/color_mode_switcher.js", module=false) }}
+
+  <script type="text/javascript">
+      window.init = {
+          'urlRoot': "{{ request.script_root }}",
+          'csrfNonce': "{{ Session.nonce }}",
+          'userMode': "{{ Configs.user_mode }}",
+          'userId': {{ Session.id }},
+          'userName': {{ User.name | tojson }},
+          'userEmail': {{ User.email | tojson }},
+          'userVerified': {{ User.verified | tojson }},
+          'teamId': {{ Team.id | tojson }},
+          'teamName': {{ Team.name | tojson }},
+          'start': {{ Configs.start | tojson }},
+          'end': {{ Configs.end | tojson }},
+          'themeSettings': {{ Configs.theme_settings | tojson }},
+          'eventSounds': [
+            "/themes/core/static/sounds/notification.webm",
+            "/themes/core/static/sounds/notification.mp3",
+          ],
+      }
+  </script>
+
+  {# Fetch a page on hover or press. An explicit list, so logout is never fetched early. #}
+  <script type="speculationrules">
+    {{ {"prefetch": [{"source": "document", "eagerness": "moderate", "where": {"href_matches": [
+      url_for("challenges.listing"), url_for("scoreboard.listing"), url_for("users.listing"), url_for("teams.listing"),
+      url_for("users.private"), url_for("views.settings"), url_for("views.notifications"), url_for("auth.login"), url_for("auth.register")
+    ]}}]} | tojson }}
+  </script>
+
+  {{ Configs.theme_header }}
+</head>
+<body>
+<a class="skip-link" href="#main">{% trans %}Skip to content{% endtrans %}</a>
+{% include "components/navbar.html" %}
+
+<main id="main" class="{% block main_class %}{% endblock %}">
+  {% set announcement = opt("announcement") %}
+  {% if announcement %}
+    <div class="announcement"><div class="container">
+      {% if opt("announcement_link") %}<a href="{{ opt('announcement_link') }}">{{ announcement }}</a>{% else %}{{ announcement }}{% endif %}
+    </div></div>
+  {% endif %}
+  {% block content %}
+  {% endblock %}
+</main>
+
+{% include "components/snackbar.html" %}
+
+<footer class="footer">
+  <div class="container">
+    <p>{{ opt("footer_text") or Configs.ctf_name }}</p>
+    <ul>
+      {% for key, label in [("discord", "Discord"), ("telegram", "Telegram"), ("x", "X"), ("github", "GitHub"), ("linkedin", "LinkedIn"), ("youtube", "YouTube"), ("facebook", "Facebook"), ("website", "Website")] %}
+        {% if opt("social_" + key) %}<li><a href="{{ opt('social_' + key) }}" target="_blank" rel="noopener">{{ label }}</a></li>{% endif %}
+      {% endfor %}
+      <li><a href="https://ctfd.io">{% trans %}Powered by CTFd{% endtrans %}</a></li>
+    </ul>
+  </div>
+</footer>
+
+{% include "components/notifications.html" %}
+{% if opt("command_palette", "on") == "on" %}{% include "components/palette.html" %}{% endif %}
+
+{% block scripts %}
+  {{ assets.js("assets/js/page.js") }}
+{% endblock %}
+
+{{ Plugins.scripts }}
+
+{{ Configs.theme_footer }}
+</body>
+</html>

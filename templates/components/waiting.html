@@ -1,0 +1,27 @@
+<section class="waiting" data-network x-data="Waiting">
+  <div class="container">
+    <h1>{{ error }}</h1>
+
+    <div x-show="!opening">{% include "components/countdown.html" %}</div>
+    <p class="waiting-opening" role="status"><span x-show="opening" x-cloak>{% trans %}Opening the challenges{% endtrans %}</span></p>
+
+    <p class="waiting-when" x-show="when" x-cloak>
+      <span x-text="when"></span>
+      <small>{% trans %}Shown in your local time. The challenges open here by themselves.{% endtrans %}</small>
+    </p>
+
+    <div class="hero-actions">
+      {% if not authed() %}
+        {% if registration_visible() %}
+          <a class="btn btn-primary" href="{{ url_for('auth.register') }}">{% trans %}Register{% endtrans %}</a>
+        {% endif %}
+        <a class="btn btn-outline-secondary" href="{{ url_for('auth.login') }}">{% trans %}Login{% endtrans %}</a>
+      {% elif Configs.user_mode == "teams" %}
+        <a class="btn btn-outline-secondary" href="{{ url_for('teams.private') }}">{% trans %}Team{% endtrans %}</a>
+      {% else %}
+        <a class="btn btn-outline-secondary" href="{{ url_for('users.private') }}">{% trans %}Profile{% endtrans %}</a>
+      {% endif %}
+      <a class="btn btn-outline-secondary" href="{{ url_for('views.notifications') }}">{% trans %}Notifications{% endtrans %}</a>
+    </div>
+  </div>
+</section>

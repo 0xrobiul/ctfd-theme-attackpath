@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{# CTFd reports "not started" as a 403. Give players a waiting page instead. #}
+{% set waiting = Configs.start and (error | e) == _("%(ctf_name)s has not started yet", ctf_name=Configs.ctf_name) %}
+
+{% block main_class %}{{ "waiting-page" if waiting else "error-page" }}{% endblock %}
+
+{% block content %}
+{% from "macros/theme.html" import letters %}
+
+{% if waiting %}
+	{% include "components/waiting.html" %}
+{% else %}
+
+<div class="error-code" data-network aria-hidden="true"><div class="container">{{ letters("403") }}</div></div>
+<div class="container">
+	<div class="row">
+		<div class="col-md-12">
+			<div class="pt-5 mt-5 text-center">
+				<h1>{{ error }}</h1>
+				<hr class="w-50 m-auto">
+				<br/>
+				<h2>{% trans %}403 Forbidden{% endtrans %}</h2>
+			</div>
+		</div>
+	</div>
+</div>
+{% endif %}
+
+{% endblock %}

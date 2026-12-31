@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block content %}
+  {% from "macros/theme.html" import opt %}
+  {% set home = request.path == url_for('views.static_html', route='/') or request.path in ["/", "/index"] %}
+  {% set landing = opt("landing", "hero") %}
+  {% if home and landing != "content" %}
+    {% include "components/landing.html" %}
+  {% endif %}
+  {% if not home or landing != "hero" %}
+    <div class="container page-content">
+      {{ content | safe }}
+    </div>
+  {% endif %}
+  {% if home %}
+    {% include "components/sponsors.html" %}
+  {% endif %}
+{% endblock %}
+
+{% block scripts %}
+  {% import "macros/assets.html" as assets %}
+  {{ assets.js("assets/js/page.js") }}
+{% endblock %}

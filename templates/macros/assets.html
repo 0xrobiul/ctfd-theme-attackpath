@@ -1,0 +1,75 @@
+{# Written by "npm run build". Do not edit. #}
+{% set files = {
+  "assets/js/index.js": [
+    "assets/index.0ffe4e31.js"
+  ],
+  "assets/js/page.js": [
+    "assets/index.0ffe4e31.js",
+    "assets/page.5378eecb.js"
+  ],
+  "assets/js/setup.js": [
+    "assets/index.0ffe4e31.js",
+    "assets/setup.af4ba0bc.js"
+  ],
+  "assets/js/settings.js": [
+    "assets/index.0ffe4e31.js",
+    "assets/clipboard.3f22fdc9.js",
+    "assets/settings.655a2065.js"
+  ],
+  "assets/js/challenges.js": [
+    "assets/index.0ffe4e31.js",
+    "assets/challenges.23b29c94.js"
+  ],
+  "assets/js/scoreboard.js": [
+    "assets/index.0ffe4e31.js",
+    "assets/scoreboard.8d00f9d8.js"
+  ],
+  "assets/js/notifications.js": [
+    "assets/index.0ffe4e31.js",
+    "assets/notifications.76dbf095.js"
+  ],
+  "assets/js/teams/public.js": [
+    "assets/userscore.b5b8449a.js",
+    "assets/index.0ffe4e31.js",
+    "assets/teams_public.4daa5d05.js"
+  ],
+  "assets/js/teams/private.js": [
+    "assets/userscore.b5b8449a.js",
+    "assets/index.0ffe4e31.js",
+    "assets/clipboard.3f22fdc9.js",
+    "assets/teams_private.84897a18.js"
+  ],
+  "assets/js/teams/list.js": [
+    "assets/index.0ffe4e31.js",
+    "assets/teams_list.125cd1d7.js"
+  ],
+  "assets/js/users/public.js": [
+    "assets/userscore.b5b8449a.js",
+    "assets/index.0ffe4e31.js",
+    "assets/users_public.d047b060.js"
+  ],
+  "assets/js/users/private.js": [
+    "assets/userscore.b5b8449a.js",
+    "assets/index.0ffe4e31.js",
+    "assets/users_private.182f49bb.js"
+  ],
+  "assets/js/users/list.js": [
+    "assets/index.0ffe4e31.js",
+    "assets/users_list.d47bdf18.js"
+  ],
+  "assets/js/color_mode_switcher.js": [
+    "assets/color_mode_switcher.4fa0967e.js"
+  ],
+  "assets/scss/main.scss": [
+    "assets/main.384826e4.css"
+  ]
+} %}
+
+{% macro url(file) %}{{ url_for("views.themes_beta", theme=get_ctf_theme(), path=file) }}{% endmacro %}
+
+{% macro css(key) %}<link rel="stylesheet" href="{{ url(files[key][-1]) }}">{% endmacro %}
+
+{% macro js(key, module=true) %}
+{% for file in files[key] %}<script{% if module %} type="module"{% endif %} src="{{ url(file) }}"></script>
+{% endfor %}
+{% endmacro %}

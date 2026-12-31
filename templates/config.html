@@ -1,0 +1,114 @@
+{# Rendered inside the admin panel, which uses Bootstrap 4. Every option is a
+   select or text field: admin checkboxes do not survive a save and reload. #}
+{% macro choose(name, label, options, help="") %}
+  <div class="form-group">
+    <label for="ts-{{ name }}">{{ label }}</label>
+    <select class="form-control custom-select" id="ts-{{ name }}" name="{{ name }}">
+      {% for value, text in options %}<option value="{{ value }}">{{ text }}</option>{% endfor %}
+    </select>
+    {% if help %}<small class="form-text text-muted">{{ help }}</small>{% endif %}
+  </div>
+{% endmacro %}
+{% macro text(name, label, help="", placeholder="", type="text", value="") %}
+  <div class="form-group">
+    <label for="ts-{{ name }}">{{ label }}</label>
+    <input class="form-control" type="{{ type }}" id="ts-{{ name }}" name="{{ name }}" placeholder="{{ placeholder }}" {% if value %}value="{{ value }}"{% endif %} {% if type == "number" %}min="10"{% endif %}>
+    {% if help %}<small class="form-text text-muted">{{ help }}</small>{% endif %}
+  </div>
+{% endmacro %}
+{% set on = [("on", "On"), ("off", "Off")] %}
+{% set off = [("off", "Off"), ("on", "On")] %}
+
+<form>
+  <h5>Appearance</h5>
+  {{ choose("accent", "Accent color", [("red", "Red"), ("orange", "Orange"), ("green", "Green"), ("teal", "Teal"), ("blue", "Blue"), ("violet", "Violet"), ("pink", "Pink"), ("ctfd", "Use CTFd's Primary Color"), ("custom", "Custom")]) }}
+  {{ text("accent_custom", "Custom accent color", "Used when the accent is set to Custom. White text sits on this color, so choose a dark shade.", type="color", value="#d0121f") }}
+  {{ choose("color_mode", "Default color mode", [("dark", "Dark"), ("light", "Light"), ("system", "Match the visitor's system")]) }}
+  {{ choose("color_mode_toggle", "Let visitors switch color mode", on) }}
+
+  <hr><h5>Motion and sound</h5>
+  {{ choose("motion", "Animation level", [("full", "Full"), ("subtle", "Subtle"), ("off", "Off")], "Visitors whose system asks for reduced motion get none, whatever you pick here.") }}
+  {{ choose("canvas", "Attack path network behind headings", on) }}
+  {{ choose("canvas_density", "Network density", [("normal", "Normal"), ("low", "Low"), ("high", "High")]) }}
+  {{ choose("celebration", "Celebrate correct flags", on) }}
+  {{ choose("sounds", "Sound effects by default", off, "Visitors can change this for themselves from search (Ctrl K).") }}
+
+  <hr><h5>Home page</h5>
+  {{ choose("landing", "Show", [("hero", "Theme home page"), ("both", "Theme home page, then your index page content"), ("content", "Only your index page content")]) }}
+  {{ text("hero_tagline", "Tagline", "Falls back to the CTF description.") }}
+  {{ text("hero_image", "Image URL") }}
+  {{ text("ticker_text", "Scrolling band", "Comma separated words. Leave empty to hide the band.", "Web, Pwn, Crypto, Forensics") }}
+  {{ choose("landing_leaders", "Show the top five", on) }}
+  <div class="form-group">
+    <label for="ts-sponsors">Sponsors</label>
+    <textarea class="form-control text-monospace" id="ts-sponsors" name="sponsors" rows="4" placeholder="Name | https://logo-url | https://link"></textarea>
+    <small class="form-text text-muted">One per line: name, logo URL and link, separated by |. Logo and link are optional.</small>
+  </div>
+
+  <hr><h5>Whole site</h5>
+  {{ choose("countdown", "Countdown to start and end", on, "Needs a start or end time in the CTF configuration.") }}
+  {{ choose("command_palette", "Search with Ctrl K", on) }}
+  {{ text("announcement", "Announcement bar", "Leave empty to hide the bar.") }}
+  {{ text("announcement_link", "Announcement link") }}
+  {{ text("footer_text", "Footer text", "Falls back to the CTF name.") }}
+  {% for key, label in [("discord", "Discord"), ("telegram", "Telegram"), ("x", "X"), ("github", "GitHub"), ("linkedin", "LinkedIn"), ("youtube", "YouTube"), ("facebook", "Facebook"), ("website", "Website")] %}
+    {{ text("social_" + key, label + " URL") }}
+  {% endfor %}
+
+  <hr><h5>Scoreboard</h5>
+  {{ choose("podium", "Podium for the top three", on) }}
+  {{ text("scoreboard_refresh", "Refresh every (seconds)", type="number", value="60") }}
+
+  <hr><h5>Challenges</h5>
+  {{ choose("challenge_view", "Default view", [("grid", "Grid"), ("list", "List"), ("map", "Attack path map")]) }}
+  {{ choose("challenge_toolbar", "Search, filters and view switch", on) }}
+  {{ choose("solve_counts", "Show solve counts", on) }}
+  {{ choose("challenge_window_size", "Challenge window size", [("lg", "Large"), ("sm", "Small"), ("norm", "Normal"), ("xl", "Extra large")]) }}
+
+  <div class="form-group">
+    <label>
+      Challenge Category Order Custom Function<br>
+      <small class="form-text text-muted">
+        Define a <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort#description" target="_blank">custom compareFn function for Array.sort()</a> 
+        used to sort the challenge categories
+      </small>
+    </label>
+    <textarea class="form-control text-monospace" name="challenge_category_order" rows="5"></textarea>
+  </div>
+
+  <div class="form-group">
+    <label>
+      Challenge Order Custom Function<br>
+      <small class="form-text text-muted">
+        Define a <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort#description" target="_blank">custom compareFn function for Array.sort()</a> 
+        used to sort the challenges within categories
+      </small>
+    </label>
+    <textarea class="form-control text-monospace" name="challenge_order" rows="5"></textarea>
+  </div>
+
+  <div>
+    <div class="form-check">
+      <input type="checkbox" class="form-check-input" id="use_builtin_code_highlighter" name="use_builtin_code_highlighter" checked>
+      <label class="form-check-label" for="use_builtin_code_highlighter">
+        Use Built-In Syntax Highlighter
+      </label>
+    </div>
+    <small class="form-text text-muted">
+      The built-in syntax highlighter is lightweight and fast but may not always correctly highlight all languages. You can disable the built-in highlighter in order to use your own.
+    </small>
+  </div>
+
+  <button type="submit" class="btn btn-primary float-right mt-4">Save</button>
+</form>
+
+{# CTFd only copies this form into the page behind it, which then needs its own
+   Update. Submit that too, so one click saves. #}
+<script>
+  document.querySelector("#theme-settings-modal form").addEventListener("submit", function () {
+    // Wait for CTFd's own handler to copy the values first
+    setTimeout(function () {
+      document.querySelector("#theme > form").requestSubmit();
+    }, 0);
+  });
+</script>

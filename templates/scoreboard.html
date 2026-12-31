@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block content %}
+  {% from "macros/theme.html" import opt %}
+  <div id="scoreboard-stage">
+    <div class="jumbotron">
+      <div class="container jumbotron-split">
+        <h1>{% trans %}Scoreboard{% endtrans %}</h1>
+        {% if opt("countdown", "on") == "on" %}{% include "components/countdown.html" %}{% endif %}
+      </div>
+    </div>
+
+    <div class="container">
+      {% include "components/errors.html" %}
+
+      <div id="scoreboard" x-data="ScoreboardList">
+        <div class="toolbar" x-show="standings.length" x-cloak>
+          <input type="search" class="form-control" x-model="search" placeholder="{% trans %}Search{% endtrans %}" aria-label="{% trans %}Search{% endtrans %}">
+          <p class="toolbar-note">{% trans %}Updated{% endtrans %} <span x-text="updated"></span></p>
+          <button type="button" class="btn btn-outline-secondary" @click="present()" x-show="document.fullscreenEnabled">{% trans %}Full screen{% endtrans %}</button>
+        </div>
+
+        <template x-if="brackets.length && standings.length">
+          <div class="chips">
+            <button type="button" :aria-pressed="!activeBracket" @click="activeBracket=null">{% trans %}All{% endtrans %}</button>
+            <template x-for="bracket in brackets" :key="bracket.id">
+              <button type="button" :aria-pressed="activeBracket == bracket.id" x-text="bracket.name" @click="activeBracket=bracket.id"></button>
+            </template>
+          </div>
+        </template>
+
+        {% if opt("podium", "on") == "on" %}
+          <ol class="podium" x-show="ranked().length > 2 && !search" x-cloak>
+            <template x-for="s in ranked().slice(0, 3)" :key="`${s.account_id}-${s.place}`">
+              <li :class="`podium-${s.place}`">
+                <a :href="s.account_url" x-text="s.name"></a>
+                <span class="podium-score" x-count="s.score"></span>
+                <span class="podium-place"><span x-text="s.place"></span></span>
+              </li>
+            </template>
+          </ol>
+        {% endif %}
+
+        <div x-show="standings.length" x-cloak>
+          <table class="table standings align-middle">
+            <thead>
+            <tr>
+              <th>{% trans %}Place{% endtrans %}</th>
+              <th>{{ get_mode_as_word(capitalize=True) }}</th>
+              <th>{% trans %}Score{% endtrans %}</th>
+            </tr>
+            </thead>
+            <tbody>
+              <template x-for="standing in shownRows()" :key="standing.account_id">
+                <tr :data-account="standing.account_id" :class="{ 'is-me': isMe(standing) }">
+                  <th scope="row">
+                    <span x-text="standing.place"></span>
+                    <i class="fas fa-caret-up" x-show="moved[standing.account_id] > 0"></i>
+                    <i class="fas fa-caret-down" x-show="moved[standing.account_id] < 0"></i>
+                  </th>
+                  <td>
+                    <a :href="standing.account_url" x-text="standing.name"></a>
+                    <template x-if="standing.bracket_name">
+                      <span class="badge bg-secondary ms-2" x-text="standing.bracket_name"></span>
+                    </template>
+                  </td>
+                  <td x-text="standing.score"></td>
+                </tr>
+              </template>
+            </tbody>
+          </table>
+          <button type="button" class="btn btn-outline-secondary" x-show="rows().length > shownRows().length" @click="limit = Infinity">{% trans %}Show all{% endtrans %}</button>
+          <p class="empty" x-show="!rows().length">{% trans %}Nothing found{% endtrans %}</p>
+        </div>
+
+        <div class="empty" x-show="loaded && !standings.length" x-cloak>
+          <h3>{% trans %}Scoreboard is empty{% endtrans %}</h3>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  {% import "macros/assets.html" as assets %}
+  {{ assets.js("assets/js/scoreboard.js") }}
+{% endblock %}

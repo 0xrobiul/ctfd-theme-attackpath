@@ -1,0 +1,107 @@
+.podium {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: 1px;
+  margin: 2.5rem 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 1.25rem;
+    overflow: hidden;
+    isolation: isolate;
+    background: linear-gradient(var(--fill), var(--fill)) no-repeat 0 100% / 100% 0 var(--raised);
+    animation: podium 0.55s var(--out) var(--wait) backwards;
+    transition: transform 0.4s var(--out), background-size 0.4s var(--out), color 0.2s;
+
+    // Moving light: a line along the top edge, or a wide band for first place
+    &::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      top: 0;
+      left: 0;
+      width: 45%;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--fill));
+      transform: translateX(-100%);
+      animation: podium-light 3.5s ease-in-out calc(var(--wait) + 0.8s) infinite;
+    }
+  }
+  a { color: inherit; font-size: clamp(0.95rem, 1.8vw, 1.35rem); font-weight: 800; line-height: 1.1; letter-spacing: -0.03em; text-decoration: none; overflow-wrap: anywhere; }
+  a::after { content: ""; position: absolute; inset: 0; }
+}
+@keyframes podium {
+  from { clip-path: inset(100% 0 0); transform: translateY(1.5rem); }
+  to { clip-path: inset(0); }
+}
+@keyframes podium-light {
+  60%, 100% { transform: translateX(235%); }
+}
+@media (hover: hover) {
+  .podium li:hover {
+    color: #fff;
+    background-size: 100% 100%;
+    transform: translateY(-0.6rem);
+
+    .podium-place { color: #fff; }
+    .podium-place > span { scale: 1.15; }
+  }
+}
+[data-motion="subtle"] .podium li::before { display: none; }
+.podium-score { margin-top: 0.35rem; font-size: 1rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.podium-place {
+  margin-top: auto;
+  font-size: clamp(3rem, 6vw, 4.5rem);
+  font-weight: 800;
+  line-height: 0.8;
+  letter-spacing: -0.06em;
+  color: var(--rule-strong);
+  overflow: clip;
+  overflow-clip-margin: 0.15em;
+  transition: color 0.2s;
+
+  > span {
+    display: inline-block;
+    padding-right: 0.1em;
+    transform-origin: 0 100%;
+    animation: letter 0.5s var(--out) calc(var(--wait) + 0.2s) backwards;
+    transition: scale 0.4s var(--out);
+  }
+}
+.podium .podium-1 { order: 2; min-height: 14rem; color: #fff; background-color: var(--fill); --wait: 0.24s; .podium-place { color: #fff; } }
+.podium .podium-2 { order: 1; min-height: 11.5rem; --wait: 0.12s; }
+.podium .podium-3 { order: 3; --wait: 0s; min-height: 10.5rem; }
+
+.standings {
+  th:first-child { width: 6rem; }
+  tr > :nth-child(2) { text-align: left; }
+  tr > :last-child { width: 8rem; text-align: right; }
+  tbody { font-size: 1rem; }
+  tbody td:last-child { font-weight: 700; }
+  a { color: var(--ink); font-weight: 600; text-decoration: none; }
+  .fa-caret-up { color: var(--ok); }
+  .fa-caret-down { color: var(--accent); }
+  .is-me { box-shadow: inset 4px 0 0 var(--fill); background-color: var(--raised); }
+}
+#scoreboard-stage:fullscreen {
+  overflow-y: auto;
+  background: var(--ground);
+
+  .table { font-size: 1.25rem; }
+}
+
+.podium .podium-1::before {
+  width: 40%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 22%), transparent);
+  transform: translateX(-200%) skewX(-12deg);
+  animation-name: podium-beam;
+}
+@keyframes podium-beam {
+  60%, 100% { transform: translateX(400%) skewX(-12deg); }
+}

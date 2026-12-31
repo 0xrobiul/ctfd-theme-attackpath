@@ -1,0 +1,42 @@
+// Archivo and IBM Plex Mono, both SIL Open Font License, served locally
+@font-face {
+  font-family: "Archivo Variable";
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+  src: url("../webfonts/archivo-latin-ext-wdth-normal.woff2") format("woff2");
+  unicode-range: U+100-2BA, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C0;
+}
+@font-face {
+  font-family: "Archivo Variable";
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+  src: url("../webfonts/archivo-latin-wdth-normal.woff2") format("woff2");
+  unicode-range: U+0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+2000-206F,
+    U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@each $weight in (400, 500) {
+  @font-face {
+    font-family: "IBM Plex Mono";
+    font-weight: $weight;
+    font-display: swap;
+    src: url("../webfonts/ibm-plex-mono-latin-#{$weight}-normal.woff2") format("woff2");
+  }
+}
+
+$fa-font-path: "../webfonts";
+@import "~/@fortawesome/fontawesome-free/scss/fontawesome.scss";
+@import "~/@fortawesome/fontawesome-free/scss/solid.scss";
+@import "~/@fortawesome/fontawesome-free/scss/brands.scss";
+
+// The icons this theme uses itself, in a small file. Declared last so it wins
+// for these characters; any other icon still loads the full font on demand.
+// New icons need no change here: anything outside this range uses the full font.
+@font-face {
+  font-family: "Font Awesome 6 Free";
+  font-weight: 900;
+  font-display: block;
+  src: url("../webfonts/fa-solid-theme.woff2") format("woff2");
+  unicode-range: U+f164, U+f165, U+f019, U+f0c5, U+f099, U+f39e, U+f0e1, U+f06e, U+f070, U+f00c, U+f002, U+f0f3, U+f1ab, U+f186, U+f0d8, U+f0d7, U+f328, U+f00d, U+f085, U+f507, U+f3ff, U+f2ed, U+f35d, U+f1ce, U+f185;
+}

@@ -1,0 +1,23 @@
+<div x-data="Palette" @open-palette.window="open()">
+  <dialog class="palette" x-ref="dialog" aria-label="{% trans %}Search{% endtrans %}" @click="if ($event.target === $el) $el.close()">
+    <div class="palette-box">
+      <input
+        type="search" x-ref="input" x-model="query" autocomplete="off" spellcheck="false"
+        role="combobox" aria-expanded="true" aria-controls="palette-list" aria-label="{% trans %}Search{% endtrans %}"
+        :aria-activedescendant="`palette-${index}`"
+        placeholder="{% trans %}Search pages, challenges and players{% endtrans %}"
+        @keydown.arrow-down.prevent="move(1)" @keydown.arrow-up.prevent="move(-1)"
+        @keydown.enter.prevent="choose(results()[index])"
+      >
+      <ul id="palette-list" x-ref="list" role="listbox">
+        <template x-for="(item, i) in results()" :key="i">
+          <li
+            role="option" :id="`palette-${i}`" :aria-selected="i === index"
+            @mousemove="index = i" @click="choose(item)"
+          ><span x-text="item.label"></span><small x-text="item.kind"></small></li>
+        </template>
+      </ul>
+      <p class="palette-empty" x-show="!results().length">{% trans %}Nothing found{% endtrans %}</p>
+    </div>
+  </dialog>
+</div>

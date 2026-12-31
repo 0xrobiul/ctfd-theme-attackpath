@@ -1,0 +1,104 @@
+{% from "macros/theme.html" import opt, nav %}
+<nav class="navbar navbar-expand-lg fixed-top" aria-label="{% trans %}Main{% endtrans %}">
+  <div class="container">
+    <a href="{{ url_for('views.static_html', route='/') }}" class="navbar-brand">
+      {% if Configs.ctf_logo %}
+        <img class="ctf_logo" src="{{ url_for('views.files', path=Configs.ctf_logo) }}" alt="{{ Configs.ctf_name }}" height="28">
+      {% else %}
+        {{ Configs.ctf_name }}
+      {% endif %}
+    </a>
+
+    <button
+        class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#base-navbars"
+        aria-controls="base-navbars" aria-expanded="false" aria-label="{% trans %}Toggle navigation{% endtrans %}"
+    >
+      <span class="menu-bars"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="base-navbars">
+      <ul class="navbar-nav me-auto">
+        {% for page in Plugins.user_menu_pages %}
+          {{ nav(page.route, page.title, page.link_target) }}
+        {% endfor %}
+        {{ nav(url_for('challenges.listing'), _("Challenges")) }}
+        {% if Configs.account_visibility != 'admins' and Configs.score_visibility != 'admins' %}
+          {{ nav(url_for('scoreboard.listing'), _("Scoreboard")) }}
+        {% endif %}
+        {% if Configs.account_visibility != 'admins' %}
+          {{ nav(url_for('users.listing'), _("Users")) }}
+          {% if Configs.user_mode == 'teams' %}
+            {{ nav(url_for('teams.listing'), _("Teams")) }}
+          {% endif %}
+        {% endif %}
+      </ul>
+
+      <ul class="navbar-nav navbar-tools">
+        {% if opt("command_palette", "on") == "on" %}
+          <li class="nav-item" x-data>
+            <button class="nav-link nav-icon" type="button" title="{% trans %}Search{% endtrans %} (Ctrl K)" aria-label="{% trans %}Search{% endtrans %}" @click="$dispatch('open-palette')">
+              <i class="fas fa-search"></i>
+            </button>
+          </li>
+        {% endif %}
+
+        {% if authed() %}
+          <li class="nav-item">
+            <a class="nav-link nav-icon" href="{{ url_for('views.notifications') }}" title="{% trans %}Notifications{% endtrans %}">
+              <i class="fas fa-bell"></i><span class="visually-hidden">{% trans %}Notifications{% endtrans %}</span>
+              <span x-data x-cloak x-show="$store.unread_count > 0" x-text="$store.unread_count" class="badge-notification"></span>
+            </a>
+          </li>
+        {% endif %}
+
+        <li class="nav-item dropdown">
+          <button class="nav-link nav-icon" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="{% trans %}Change language{% endtrans %}" aria-label="{% trans %}Change language{% endtrans %}">
+            <i class="fas fa-language"></i>
+          </button>
+          <form x-data="LanguageForm">
+            <ul class="dropdown-menu dropdown-menu-end">
+              {% set curr_lang = get_locale() %}
+              {%- for lang in Languages.names.items() %}
+              <li>
+                <button type="button" class="dropdown-item {{ 'active' if (curr_lang == lang[0]) }}" @click="set" value="{{ lang[0] }}">{{ lang[1] }}</button>
+              </li>
+              {%- endfor %}
+            </ul>
+          </form>
+        </li>
+
+        {% if opt("color_mode_toggle", "on") == "on" %}
+          <li class="nav-item">
+            <button class="nav-link nav-icon theme-switch" type="button" title="{% trans %}Toggle theme{% endtrans %}" aria-label="{% trans %}Toggle theme{% endtrans %}">
+              <i class="fas fa-moon"></i>
+            </button>
+          </li>
+        {% endif %}
+
+        {% if authed() %}
+          <li class="nav-item dropdown">
+            <button class="nav-link dropdown-toggle nav-account" type="button" data-bs-toggle="dropdown" aria-expanded="false">{{ User.name | truncate(18) }}</button>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item" href="{{ url_for('users.private') }}">{% trans %}Profile{% endtrans %}</a></li>
+              {% if Configs.user_mode == "teams" %}
+                <li><a class="dropdown-item" href="{{ url_for('teams.private') }}">{% trans %}Team{% endtrans %}</a></li>
+              {% endif %}
+              <li><a class="dropdown-item" href="{{ url_for('views.settings') }}">{% trans %}Settings{% endtrans %}</a></li>
+              {% if is_admin() %}
+                <li><a class="dropdown-item" href="{{ url_for('admin.view') }}">{% trans %}Admin Panel{% endtrans %}</a></li>
+              {% endif %}
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item" href="{{ url_for('auth.logout') }}">{% trans %}Logout{% endtrans %}</a></li>
+            </ul>
+          </li>
+        {% else %}
+          {{ nav(url_for('auth.login'), _("Login")) }}
+          {% if registration_visible() %}
+            <li class="nav-item"><a class="btn btn-primary" href="{{ url_for('auth.register') }}">{% trans %}Register{% endtrans %}</a></li>
+          {% endif %}
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+  <div class="scroll-progress" aria-hidden="true"></div>
+</nav>

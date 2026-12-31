@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+
+{% block content %}
+  {% from "macros/theme.html" import opt %}
+  <div class="jumbotron">
+    <div class="container jumbotron-split">
+      <h1>{% trans %}Challenges{% endtrans %}</h1>
+      {% if opt("countdown", "on") == "on" %}{% include "components/countdown.html" %}{% endif %}
+    </div>
+  </div>
+
+  <div class="container">
+    {% include "components/errors.html" %}
+
+    <div
+      x-data="ChallengeBoard"
+      @load-challenges.window="loadChallenges()"
+      @load-challenge.window="loadChallenge($event.detail)"
+    >
+      <div
+          x-ref="challengeWindow" id="challenge-window" class="modal fade" tabindex="-1" role="dialog" x-data=""
+          x-html="$store.challenge.data.view"
+      ></div>
+
+      <div x-show="!loaded" class="board-loading" role="status">
+        <span class="visually-hidden">{% trans %}Loading{% endtrans %}</span>
+        {% for i in range(8) %}<span class="skeleton" style="--i: {{ loop.index0 }}"></span>{% endfor %}
+      </div>
+
+      <div x-show="loaded && challenges.length" x-cloak>
+        <div class="board-progress">
+          <p><b x-count="progress().solved"></b> / <span x-text="progress().total"></span> {% trans %}solved{% endtrans %}</p>
+          <p><b x-count="progress().points"></b> / <span x-text="progress().available"></span> {% trans %}points{% endtrans %}</p>
+          <div class="meter"><span :style="{ transform: `scaleX(${progress().percent / 100})` }"></span></div>
+        </div>
+
+        {% if opt("challenge_toolbar", "on") == "on" %}
+          <div class="toolbar">
+            <input
+              type="search" class="form-control" x-ref="search" x-model="search"
+              placeholder="{% trans %}Search challenges{% endtrans %}" aria-label="{% trans %}Search challenges{% endtrans %}"
+            >
+            <select class="form-select" x-model="status" aria-label="{% trans %}Status{% endtrans %}">
+              <option value="all">{% trans %}All{% endtrans %}</option>
+              <option value="open">{% trans %}Unsolved{% endtrans %}</option>
+              <option value="solved">{% trans %}Solved{% endtrans %}</option>
+            </select>
+            <select class="form-select" x-model="sort" aria-label="{% trans %}Sort{% endtrans %}">
+              <option value="default">{% trans %}Default order{% endtrans %}</option>
+              <option value="easy">{% trans %}Lowest value{% endtrans %}</option>
+              <option value="hard">{% trans %}Highest value{% endtrans %}</option>
+              <option value="solves">{% trans %}Most solved{% endtrans %}</option>
+              <option value="name">{% trans %}Name{% endtrans %}</option>
+            </select>
+            <div class="view-switch" role="group" aria-label="{% trans %}View{% endtrans %}">
+              <button type="button" :aria-pressed="view == 'grid'" @click="view = 'grid'">{% trans %}Grid{% endtrans %}</button>
+              <button type="button" :aria-pressed="view == 'list'" @click="view = 'list'">{% trans %}List{% endtrans %}</button>
+              <button type="button" :aria-pressed="view == 'map'" @click="view = 'map'">{% trans %}Map{% endtrans %}</button>
+            </div>
+          </div>
+
+          <div class="chips" role="group" aria-label="{% trans %}Category{% endtrans %}">
+            <button type="button" :aria-pressed="only === null" @click="only = null">{% trans %}All{% endtrans %}</button>
+            <template x-for="category in getCategories()" :key="category">
+              <button type="button" :aria-pressed="only === category" @click="only = only === category ? null : category">
+                <span x-text="category"></span>
+                <small x-text="`${progress(category).solved}/${progress(category).total}`"></small>
+              </button>
+            </template>
+          </div>
+        {% endif %}
+
+        <template x-for="category in visibleCategories()" :key="category">
+          <section class="category">
+            <div class="category-header">
+              <h3 x-text="category"></h3>
+              <p><span x-text="progress(category).solved"></span> / <span x-text="progress(category).total"></span></p>
+              <div class="meter"><span :style="{ transform: `scaleX(${progress(category).percent / 100})` }"></span></div>
+            </div>
+
+            <template x-if="view !== 'map'">
+              <div class="category-challenges" :class="view === 'list' ? 'as-list' : 'as-grid'">
+                <template x-for="(c, idx) in getChallenges(category)" :key="c.id">
+                  <button
+                      type="button" class="challenge-button"
+                      :class="[
+                        c.solved_by_me ? 'challenge-solved' : '',
+                        ...c.tags.map((tag) => `tag-${tag.value.replace(/ /g, '-')}`),
+                      ]"
+                      :style="{ '--i': Math.min(idx, 14) }"
+                      :value="c.id" @click="loadChallenge(c.id)"
+                  >
+                    <span class="challenge-title" x-text="c.name"></span>
+                    <span class="challenge-tag-list">
+                      <template x-for="tag in c.tags" :key="tag.value"><small x-text="tag.value"></small></template>
+                    </span>
+                    <span class="challenge-points" x-text="c.value"></span>
+                    {% if opt("solve_counts", "on") == "on" %}
+                      <span class="challenge-count" x-text="solveLabel(c)"></span>
+                    {% endif %}
+                    <span class="challenge-state" x-show="c.solved_by_me"><i class="fas fa-check"></i> {% trans %}Solved{% endtrans %}</span>
+                  </button>
+                </template>
+              </div>
+            </template>
+
+            <template x-if="view === 'map'">
+              <div class="lane" x-data="{ get path() { return lane(category) } }" :style="{ height: `${path.height}px` }">
+                <svg aria-hidden="true" width="100%" height="100%">
+                  <path class="hop" :d="path.dim" /><path class="hop hop-lit" :d="path.lit" />
+                  <rect class="lane-entry" :x="path.entry.x - 7" :y="path.entry.y - 7" width="14" height="14" />
+                </svg>
+                <template x-for="(node, idx) in path.nodes" :key="node.c.id">
+                  <button
+                      type="button" class="map-node" :class="{ 'challenge-solved': node.c.solved_by_me }"
+                      :style="{ left: `${node.x}px`, top: `${node.y}px`, '--i': Math.min(idx, 14) }"
+                      :value="node.c.id" @click="loadChallenge(node.c.id)"
+                  >
+                    <span class="map-dot"><i class="fas fa-check" x-show="node.c.solved_by_me"></i></span>
+                    <span class="map-name" x-text="node.c.name"></span>
+                    <span class="map-value" x-text="node.c.value"></span>
+                  </button>
+                </template>
+              </div>
+            </template>
+          </section>
+        </template>
+
+        <div class="empty" x-show="!visibleCategories().length">
+          <h3>{% trans %}No challenges match these filters{% endtrans %}</h3>
+          <button type="button" class="btn btn-outline-secondary" @click="resetFilters()">{% trans %}Clear filters{% endtrans %}</button>
+        </div>
+      </div>
+
+      <div class="empty" x-show="loaded && !challenges.length" x-cloak>
+        <h3>{% trans %}There are no challenges to show yet{% endtrans %}</h3>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  {% import "macros/assets.html" as assets %}
+  {{ assets.js("assets/js/challenges.js") }}
+{% endblock %}

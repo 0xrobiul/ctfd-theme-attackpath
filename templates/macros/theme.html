@@ -1,0 +1,15 @@
+{# Read a theme option. Options are null until an admin saves them once. #}
+{% macro opt(key, default="") -%}
+  {{ (Configs.theme_settings or {}).get(key) or default }}
+{%- endmacro %}
+
+{# Text split into letters so each one can animate; words never break apart. #}
+{% macro letters(text) -%}
+  {% for word in text.split() %}<span class="letters" aria-hidden="true" style="--word: {{ loop.index0 }}">{% for char in word %}<span style="--i: {{ loop.index0 }}">{{ char }}</span>{% endfor %}</span> {% endfor %}
+{%- endmacro %}
+
+{% macro nav(href, label, target=None) %}
+  <li class="nav-item">
+    <a class="nav-link" href="{{ href }}" {% if request.path == href %}aria-current="page"{% endif %} {% if target %}target="{{ target }}"{% endif %}>{{ label }}</a>
+  </li>
+{% endmacro %}
