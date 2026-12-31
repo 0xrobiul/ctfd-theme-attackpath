@@ -1,3 +1,4 @@
+import { writeText } from "./utils/clipboard";
 import Alpine from "alpinejs";
 
 import CTFd from "./index";
@@ -198,7 +199,7 @@ Alpine.data("Challenge", () => ({
   },
 
   copyShareUrl() {
-    navigator.clipboard.writeText(this.share_url);
+    writeText(this.share_url, this.$root);
     let t = Tooltip.getOrCreateInstance(this.$el);
     t.enable();
     t.show();
@@ -276,7 +277,9 @@ Alpine.data("Challenge", () => ({
 
   copyConnection() {
     const info = this.$root.querySelector(".challenge-connection-info");
-    navigator.clipboard?.writeText(info.innerText.trim()).then(() => {
+    // Plugins put buttons and timers in here too, so copy only the address
+    const address = info.querySelector("code, a") || info;
+    writeText(address.innerText.trim(), this.$root).then(() => {
       this.copied = true;
       setTimeout(() => (this.copied = false), 1600);
     });

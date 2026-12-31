@@ -26,6 +26,38 @@ Replace `CTFd-path` with the folder where CTFd is installed. Then:
 
 There is nothing to build.
 
+### Turn on compression (recommended)
+
+CTFd's nginx only compresses HTML, not CSS and JavaScript. Changing that cuts the first visit from about 715 KB to 288 KB, so pages open faster on slow connections.
+
+1. Open `CTFd-path/conf/nginx/http.conf` and find this line:
+
+   ```nginx
+   gzip on;
+   ```
+
+2. Add these three lines right below it:
+
+   ```nginx
+   gzip_proxied any;
+   gzip_min_length 1024;
+   gzip_types text/css text/javascript application/javascript application/json image/svg+xml;
+   ```
+
+3. Restart nginx from the `CTFd-path` folder:
+
+   ```bash
+   docker compose restart nginx
+   ```
+
+To check that it works, run this with your own address. It should print `Content-Encoding: gzip`:
+
+```bash
+curl -s -o /dev/null -D - -H "Accept-Encoding: gzip" http://localhost/themes/attackpath/static/manifest.json | grep -i content-encoding
+```
+
+If you use your own nginx instead of the one that comes with CTFd, add the same lines to its `server` block. You can skip this step if a CDN such as Cloudflare already compresses your site.
+
 ## Update
 
 ```bash

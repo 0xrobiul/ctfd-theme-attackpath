@@ -227,6 +227,8 @@
 
   code { padding: 0; font-size: 1rem; }
   .btn { flex: none; }
+  // Nothing to copy until a container plugin has started the instance
+  &:not(:has(.challenge-connection-info :is(code, a))) > .btn { display: none; }
 }
 .challenge-hints details {
   border-top: 1px solid var(--rule);

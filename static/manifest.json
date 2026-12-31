@@ -21,19 +21,21 @@
     ]
   },
   "assets/js/settings.js": {
-    "file": "assets/settings.655a2065.js",
+    "file": "assets/settings.0a991c2e.js",
     "src": "assets/js/settings.js",
     "isEntry": true,
     "imports": [
       "assets/js/index.js",
-      "_clipboard.3f22fdc9.js"
+      "_forms.8e7f478f.js",
+      "_clipboard.f536a3e1.js"
     ]
   },
   "assets/js/challenges.js": {
-    "file": "assets/challenges.23b29c94.js",
+    "file": "assets/challenges.c7db990f.js",
     "src": "assets/js/challenges.js",
     "isEntry": true,
     "imports": [
+      "_clipboard.f536a3e1.js",
       "assets/js/index.js"
     ]
   },
@@ -66,13 +68,14 @@
     ]
   },
   "assets/js/teams/private.js": {
-    "file": "assets/teams_private.84897a18.js",
+    "file": "assets/teams_private.8103a8d2.js",
     "src": "assets/js/teams/private.js",
     "isEntry": true,
     "imports": [
       "_userscore.b5b8449a.js",
       "assets/js/index.js",
-      "_clipboard.3f22fdc9.js"
+      "_forms.8e7f478f.js",
+      "_clipboard.f536a3e1.js"
     ],
     "dynamicImports": [
       "assets/js/utils/graphs/echarts/index.js"
@@ -126,8 +129,11 @@
   "_echarts.69d7f79c.js": {
     "file": "assets/echarts.69d7f79c.js"
   },
-  "_clipboard.3f22fdc9.js": {
-    "file": "assets/clipboard.3f22fdc9.js",
+  "_forms.8e7f478f.js": {
+    "file": "assets/forms.8e7f478f.js"
+  },
+  "_clipboard.f536a3e1.js": {
+    "file": "assets/clipboard.f536a3e1.js",
     "imports": [
       "assets/js/index.js"
     ]
@@ -148,7 +154,7 @@
     ]
   },
   "assets/scss/main.scss": {
-    "file": "assets/main.384826e4.css",
+    "file": "assets/main.daacad48.css",
     "src": "assets/scss/main.scss",
     "isEntry": true
   }
